@@ -177,7 +177,7 @@ export const StatusBar = () => {
    const layout_mode =  useSelector(state=>state.layout.layout_mode)
 
 
-   const do_save_excel = async () =>{
+   const do_save_excel = async (only_office=false) =>{
 
     
     let tmpl = structuredClone(store.getState()).sheet;
@@ -426,7 +426,7 @@ group.y_bottom_off = Math.round((_top + _height - 10) - summ_bottom_prev);
    
 
      let svgData = (pp&&pp.lfle) ? pp.lfle
-        :'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 1000 1000"></svg>'
+         :'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 1000 1000"></svg>'
 
       svgData ='data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgData)
       const encodedUri = encodeURIComponent(svgData);
@@ -1135,7 +1135,7 @@ group.y_bottom_off = Math.round((_top + _height - 10) - summ_bottom_prev);
 
 
 
-     emaker.flush();
+     emaker.flush(only_office);
 
 
    
@@ -1147,6 +1147,7 @@ group.y_bottom_off = Math.round((_top + _height - 10) - summ_bottom_prev);
    }
 
 
+   
 
   
 
@@ -1274,6 +1275,9 @@ group.y_bottom_off = Math.round((_top + _height - 10) - summ_bottom_prev);
       
         <div  onClick={()=>{do_save_excel()}} title='Выгрузить в Excel' className="view-modes no-print" style={{fontSize:'22px', cursor:'pointer', color:'green'}}><FontAwesomeIcon icon={faFileExcel}/></div>
 
+        <div  onClick={()=>{do_save_excel(true)}} title='Выгрузить в OnlyOffice' className="view-modes no-print" style={{fontSize:'22px', cursor:'pointer', color:'green'}}><FontAwesomeIcon icon={faFileExcel}/></div>
+
+      
         <div className='no-print' style={{  cursor: 'pointer'}} onClick = {()=>dispatch(set_cscale(cscale-0.1))} title="Уменьшить масштаб"><svg class="svg-inline--fa fa-minus" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="minus" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg=""><path fill="currentColor" d="M432 256c0 17.7-14.3 32-32 32L48 288c-17.7 0-32-14.3-32-32s14.3-32 32-32l352 0c17.7 0 32 14.3 32 32z"></path></svg></div> 
 
         <div className='no-print' style={{minWidth: '100px', maxWidth: '100px', height: '30px', position: 'relative'}}>

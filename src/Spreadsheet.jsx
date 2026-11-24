@@ -172,6 +172,7 @@ const Sheet = React.memo(({sheet = 0, handleColumnResizeStart, handleRowResizeSt
   return (
 
     <div className="grid-container on-print" ref={gridContainerRef}>
+    <div id="placeholder" style={{ width: '100%', height: '100vh', display:'none' }}></div>
      <div style={{display:'flex', flexDirection:'row'}}>
        <div className="fixed-cell"></div>
        {xlabels!=='off'&&<ColumnHeaders  ref={colHeadersRef} sheet={sheet} onColumnResizeStart={handleColumnResizeStart} />} 

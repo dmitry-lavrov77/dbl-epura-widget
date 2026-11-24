@@ -18,13 +18,17 @@ export default defineConfig({
           
       output: {
           //format: 'cjs',
-          assetFileNames: (assetInfo) => {
+          /*assetFileNames: (assetInfo) => {
               if (assetInfo.name == 'index.css')
                   
               return 'epura_widget.css'
   
               return assetInfo.name
-          },
+          }*/
+         
+         assetFileNames: (assetInfo) =>
+            assetInfo.name === 'index.css' ? 'epura_widget.css' : assetInfo.name
+              ,
           entryFileNames: `epura_widget.js`,
       }
   }}

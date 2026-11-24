@@ -864,7 +864,7 @@ const renderSVG = async (node,  vbx, vby, emu, idd, vbx0, vby0, picc) =>{
 export class ExcelMaker {
 
 
-    async flush  () {
+    async flush  (only_office=false) {
        
       this.zip.file(this.content_types.path, serilalizeXML(this.content_types));
 
@@ -916,6 +916,54 @@ export class ExcelMaker {
       this.zip.file(this.workbook.path, serilalizeXML(this.workbook));
 
       const excelBlob = await this.zip.generateAsync({type : "blob",  mimeType: "application/vnd.oasis.opendocument.spreadsheet"});
+
+
+      if (only_office) {
+
+        console.log('THIS', this.filename)
+
+         const formData = new FormData();
+         formData.append('file', excelBlob, this.filename+'.xlsx');
+
+const uploadRes = await fetch('https://31.44.94.234:38435/api/upload_excel_for_onlyoffice', {
+  method: 'POST',
+  body: formData,
+});
+
+const { fileUrl, fileId } = await uploadRes.json();
+
+console.log('!!!!!!!!!!!!!', fileUrl, fileId)
+
+// 3. Инициализировать ONLYOFFICE
+/*const config = {
+  document: {
+    fileType: 'xlsx',
+    key: fileId,
+    title: this.filename+'.xlsx',
+    url: fileUrl, // URL, доступный из контейнера ONLYOFFICE
+  },
+  documentType: 'cell',
+  editorConfig: { mode: 'view' },
+};*/
+
+new DocsAPI.DocEditor('placeholder',  {
+  document: {
+    fileType: "xlsx",
+    key: "unique-document-key-" + Date.now(),
+    title: "report.xlsx",
+    url: "http://172.17.0.1:38438/test6/temp/" + fileId
+  },
+  documentType: "cell",
+  editorConfig: {
+    callbackUrl: "http://172.17.0.1:38438/api/onlyoffice/callback",
+    lang: "ru"
+  },
+  type: "desktop"
+});
+
+
+        return;
+      }
 
       const url = URL.createObjectURL(excelBlob);
  
