@@ -24,6 +24,8 @@ export const initialState = {
 
   cscale:1,
 
+  cursor:{x:null, y:null},
+
   spinner_on:false,
   
   spinner_count:0,
@@ -102,6 +104,10 @@ const layoutSlice = createSlice({
 
 
 
+      set_cursor_position:(state,action) =>{
+        state.cursor = {x:action.payload.x, y:action.payload.y};
+      },
+
       toggle_date:(state,action)=>{
 
         if (action.payload.toggle) state.dates_selected.push(action.payload.value)
@@ -133,6 +139,8 @@ const layoutSlice = createSlice({
     set_layout_mode,
 
     set_cscale,
+
+    set_cursor_position,
 
     update_spinner_status,
 

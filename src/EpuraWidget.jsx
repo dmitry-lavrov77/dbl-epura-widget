@@ -497,7 +497,7 @@ const ObjectSettings = () => {
     <div style={{display:'flex', flex:'1', flexDirection:'column', gap:'12px', maxWidth:`${size+'%'}`, minWidth:`${size+'%'}`, overflow:'hidden'}} >
 
 
-     {(!selected_object)?<CellProperties></CellProperties>:(selected_object.tpe==='diag')?<DiagProperties></DiagProperties>:null}
+     {(!selected_object)?<CellProperties></CellProperties>:(selected_object.tpe==='diag'||selected_object.tpe==='pic')?<DiagProperties></DiagProperties>:null}
 
       {(!selected_object)?<ListProperties></ListProperties>:null}
 

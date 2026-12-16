@@ -4,6 +4,7 @@ import {select_object, get_diag_info, move_link, set_diag_data, toggle_lock, tog
 import { useDispatch, useSelector } from 'react-redux';
 import {useRef, useEffect, useState} from 'react'
 import {useGetEpuraDataQuery, useGetEpuraTableQuery, useGetPlotSetQuery, useGetDiagramListQuery, useGetPlotLineQuery} from './apiSlice'
+import {set_cursor_position} from './layoutSlice'
 import {load_data} from './data_manager'
 import {niceScale, points_min_max, measureText} from './graph_math'
 import useResizeObserver from './useResizeObserver'
@@ -197,6 +198,27 @@ export const Diag = ({sheet, idx}) =>{
  const plot_no= useSelector(state => state.layout.selected_epura).plot_no
 
  const dates = useSelector(state => state.layout.dates_selected)
+
+  useEffect(()=>{
+    if (!is_selected) return;
+    const onMouseMove = (e) => {
+      const svg = mainSVG.current;
+      if (!svg || !svg.getScreenCTM) return;
+      const pt = svg.createSVGPoint();
+      pt.x = e.clientX;
+      pt.y = e.clientY;
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return;
+      const p = pt.matrixTransform(ctm.inverse());
+      dispatch(set_cursor_position({x: p.x, y: p.y}));
+    };
+    window.addEventListener('mousemove', onMouseMove);
+    return () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      dispatch(set_cursor_position({x: null, y: null}));
+    };
+  }, [is_selected, sheet, idx, dispatch]);
+
 
  const plot_data = useGetEpuraDataQuery({plot_no:plot_no, dates:dates.toString()});
 
@@ -1113,6 +1135,18 @@ const bottomEdgeResizeStyle = {
 
     const ddata = useSelector(state=>state.data.epuraData);
 
+    useEffect(()=>{
+      if (!is_selected) return;
+      const hasVal = (v) => v !== undefined && v !== null && v.toString().trim() !== '';
+      const xSet = hasVal(diag_info.axis_x_min) && hasVal(diag_info.axis_x_max);
+      const ySet = hasVal(diag_info.axis_y_min) && hasVal(diag_info.axis_y_max);
+      const boundariesSet = xSet || ySet;
+      const graphOn = !!(ddata && ddata.data && ddata.data.some(o => o.diag_no === parseFloat(diag_info.diagram_id)));
+      if (!graphOn || !boundariesSet) {
+        dispatch(set_cursor_position({x: null, y: null}));
+      }
+    }, [is_selected, diag_info.axis_x_min, diag_info.axis_x_max, diag_info.axis_y_min, diag_info.axis_y_max, ddata, diag_info.diagram_id, dispatch]);
+
     
      let ddata0 = null;
 
@@ -1140,7 +1174,7 @@ const bottomEdgeResizeStyle = {
 
     return (
 
-    <div className={is_selected&&layout_mode==='no-break-inside edit'?' no-break-inside active-animation':'no-break-inside'} ref={windowRef} style={outerStyle} onClick={()=>{if (!is_selected) dispatch(select_object({tpe:'diag', sheet:sheet, idx:idx}))}}>
+    <div className={is_selected&&layout_mode==='edit'?' no-break-inside active-animation':'no-break-inside'} ref={windowRef} style={outerStyle} onClick={()=>{if (!is_selected) dispatch(select_object({tpe:'diag', sheet:sheet, idx:idx}))}}>
       {(layout_mode==='edit')&&<div style={topLeftResizeStyle} onMouseDown={(e) => startDrag(e, 'tl')} />}
       {(layout_mode==='edit')&&<div style={topRightResizeStyle} onMouseDown={(e) => startDrag(e, 'tr')} />}
       {(layout_mode==='edit')&&<div style={bottomLeftResizeStyle} onMouseDown={(e) => startDrag(e, 'bl')} />}

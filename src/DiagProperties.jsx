@@ -213,6 +213,8 @@ export const DiagProperties = () => {
 
     const se = useSelector(state=>state.layout.selected_epura);
 
+    const cursor = useSelector(state=>state.layout.cursor);
+
  
     
 
@@ -225,6 +227,7 @@ export const DiagProperties = () => {
     axisY: false,
     grid: false,
     legend: false,
+    cursor: false,
     // table: false,
   });
 
@@ -347,6 +350,17 @@ export const DiagProperties = () => {
                  
                  
   // ----- Render -----
+  if (!diag_info) return null;
+
+  const hasVal = (v) => v !== undefined && v !== null && v.toString().trim() !== '';
+  const xSet = hasVal(diag_info.axis_x_min) && hasVal(diag_info.axis_x_max);
+  const ySet = hasVal(diag_info.axis_y_min) && hasVal(diag_info.axis_y_max);
+  const showCursor = xSet || ySet;
+  const fmt = (v) => (v === null || v === undefined || v === '' || isNaN(Number(v))) ? '' : Number(v).toFixed(2);
+  let cursorText = '';
+  if (xSet) cursorText += 'X: ' + fmt(cursor.x);
+  if (xSet && ySet) cursorText += '   ';
+  if (ySet) cursorText += 'Y: ' + fmt(cursor.y);
   return (
     <div style={styles.container}>
       <div style={styles.title}>Свойства диаграммы</div>
@@ -591,6 +605,36 @@ export const DiagProperties = () => {
             </div>
           )}
         </div>
+
+        {/* Group: Положение курсора */}
+        {showCursor && (
+          <div style={styles.group}>
+            <div
+              style={{
+                ...styles.groupTitle,
+                ...(openGroups.cursor ? { background: '#f6f8fa' } : {}),
+              }}
+              onClick={() => toggleGroup('cursor')}
+            >
+              <span
+                style={{
+                  ...styles.groupTitleIcon,
+                  ...(openGroups.cursor ? styles.groupTitleIconOpen : {}),
+                }}
+              >
+                <AngleRightIcon />
+              </span>
+              <span style={styles.groupTitleText}>
+                <strong>Положение курсора</strong>
+              </span>
+            </div>
+            {openGroups.cursor && (
+              <div style={styles.groupBody}>
+                <div style={{ fontSize: 13, color: '#334155' }}>{cursorText}</div>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Group: Таблица */}
         {/*<div style={styles.group}>

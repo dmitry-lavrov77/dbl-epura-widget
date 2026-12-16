@@ -946,15 +946,18 @@ console.log('!!!!!!!!!!!!!', fileUrl, fileId)
   editorConfig: { mode: 'view' },
 };*/
 
-new DocsAPI.DocEditor('placeholder',  {
+new DocsAPI.DocEditor('placeholder', {
   document: {
     fileType: "xlsx",
     key: "unique-document-key-" + Date.now(),
     title: "report.xlsx",
-    url: "http://172.17.0.1:38438/test6/temp/" + fileId
+    // Замените на адрес, который браузер может напрямую открыть, используйте внешний домен/IP и порт
+    url: "https://31.44.94.234:38435/test6/temp/"  + fileId
   },
   documentType: "cell",
   editorConfig: {
+    // Адрес обратного вызова — это адрес, по которому контейнер OnlyOffice активно обращается к вашему бэкенду
+    // 172.17.0.1 обычно является шлюзом Docker bridge, контейнер может обратиться к хост-машине
     callbackUrl: "http://172.17.0.1:38438/api/onlyoffice/callback",
     lang: "ru"
   },

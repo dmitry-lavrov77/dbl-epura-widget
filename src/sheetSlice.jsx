@@ -1546,7 +1546,7 @@ const sheetSlice = createSlice({
 
   update_diag_property:(state, action) =>{
 
-    if (state.selected_object.tpe!=='diag') return;
+    if (state.selected_object.tpe!=='diag' && state.selected_object.tpe!=='pic') return;
 
     let _key = state.selected_object.sheet.toString() +'_' + state.selected_object.idx.toString();
 
